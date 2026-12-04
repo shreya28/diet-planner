@@ -1,6 +1,30 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
+export async function GET() {
+  try {
+    const user = await prisma.user.findFirst();
+
+    if (!user) {
+      return NextResponse.json({ meals: [] });
+    }
+
+    const meals = await prisma.meal.findMany({
+      where: { userId: user.id },
+      orderBy: { date: "desc" },
+    });
+
+    return NextResponse.json({ meals });
+  } catch (error) {
+    console.error(error);
+
+    return NextResponse.json(
+      { error: "Failed to load meals" },
+      { status: 500 }
+    );
+  }
+}
+
 export async function POST(request: Request) {
   try {
     const body = await request.json();
